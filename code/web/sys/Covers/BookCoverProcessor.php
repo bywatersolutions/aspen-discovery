@@ -539,10 +539,12 @@ class BookCoverProcessor {
 	}
 
 	private function addCachingHeader() : void {
+		require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
 		//Add caching information
 		$expires = 60 * 60 * 24 * 14;  //expire the cover in 2 weeks on the client side
 		header("Cache-Control: max-age=" . $expires);
 		header('Expires: ' . gmdate('D, d M Y H:i:s', time() + $expires) . ' GMT');
+		header('Cache-Tag: ' . CloudFlareCachePurger::getCoverTag($this->bookCoverInfo->getRecordType(), $this->bookCoverInfo->getRecordId()));
 		$this->log("Added caching header", Logger::LOG_NOTICE);
 	}
 

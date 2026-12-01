@@ -1307,6 +1307,7 @@ class GroupedWork_AJAX extends JSON_Action {
 				$bookCoverInfo->update();
 			}
 		}
+		$this->purgeCoversForRequest($relatedRecords);
 
 		return [
 			'success' => true,
@@ -1506,6 +1507,7 @@ class GroupedWork_AJAX extends JSON_Action {
 					]);
 				}
 			}
+			$this->purgeCoversForRequest();
 		}
 		return $result;
 	}
@@ -1743,8 +1745,36 @@ class GroupedWork_AJAX extends JSON_Action {
 					]);
 				}
 			}
+			$this->purgeCoversForRequest();
 		}
 		return $result;
+	}
+
+	private function purgeCoversForRequest(?array $relatedRecords = null): void {
+		require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+		require_once ROOT_DIR . '/RecordDrivers/GroupedWorkDriver.php';
+
+		$records = [];
+		if (!empty($_REQUEST['recordType']) && !empty($_REQUEST['recordId'])) {
+			$records[] = [$_REQUEST['recordType'], $_REQUEST['recordId']];
+		}
+
+		$groupedWorkId = $_REQUEST['id'];
+		if ($relatedRecords === null) {
+			$groupedWork = new GroupedWorkDriver($groupedWorkId);
+			$relatedRecords = $groupedWork->isValid() ? $groupedWork->getRelatedRecords(true) : null;
+		}
+		if ($relatedRecords !== null) {
+			$records[] = ['grouped_work', $groupedWorkId];
+			foreach ($relatedRecords as $record) {
+				$id = str_replace('external_econtent:', '', $record->id);
+				if (str_contains($id, ':')) {
+					$records[] = explode(':', $id, 2);
+				}
+			}
+		}
+
+		CloudFlareCachePurger::purgeCovers($records);
 	}
 
 	/** @noinspection PhpUnused */
@@ -2999,6 +3029,7 @@ class GroupedWork_AJAX extends JSON_Action {
 				$bookcoverInfo->setLastUrlValidation(null);
 			}
 			$bookcoverInfo->update();
+			$this->purgeCoversForRequest();
 			return [
 				'success' => true,
 				'message' => translate([

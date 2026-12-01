@@ -32,6 +32,8 @@ class Series_Home extends Action {
 			$bookCoverInfo->setLargeLoaded(0);
 			$bookCoverInfo->update();
 		}
+		require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+		CloudFlareCachePurger::purgeCovers([['series', (string)$series->id]]);
 
 		return [
 			'success' => true,

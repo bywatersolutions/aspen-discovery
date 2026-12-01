@@ -9145,6 +9145,8 @@ class MyAccount_AJAX extends JSON_Action {
 				// Update dateUpdated to refresh cached image
 				$listEntry->updateParentListDateUpdated();
 			}
+			require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+			CloudFlareCachePurger::purgeCovers([['list', (string)$listEntry->listId]]);
 
 			return $this->successResult(null, 'Covers have been reloaded.  You may need to refresh the page to clear your local cache.');
 		} else {

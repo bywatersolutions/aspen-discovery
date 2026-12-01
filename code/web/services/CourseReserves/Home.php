@@ -27,6 +27,8 @@ class CourseReserves_Home extends Action {
 			$bookCoverInfo->largeLoaded = 0;
 			$bookCoverInfo->update();
 		}
+		require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+		CloudFlareCachePurger::purgeCovers([['course_reserves', (string)$courseReserve->id]]);
 
 		return [
 			'success' => true,

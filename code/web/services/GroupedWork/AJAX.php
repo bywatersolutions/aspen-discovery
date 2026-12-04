@@ -2820,6 +2820,8 @@ class GroupedWork_AJAX extends JSON_Action {
 					'isAdminFacing' => true,
 				]);
 			}
+			$groupedWork->referenceCover = $recordType . ':' . $recordId;
+			$groupedWork->update();
 			$originalRecordType = $_REQUEST['recordType'] ?? null;
 			$originalRecordId = $_REQUEST['recordId'] ?? null;
 			// Temporarily reset request context so clearUploadedCover clears the grouped work's cached cover.
@@ -2836,8 +2838,6 @@ class GroupedWork_AJAX extends JSON_Action {
 			} else {
 				unset($_REQUEST['recordId']);
 			}
-			$groupedWork->referenceCover = $recordType . ':' . $recordId;
-			$groupedWork->update();
 			return [
 				'success' => true,
 				'message' => translate([

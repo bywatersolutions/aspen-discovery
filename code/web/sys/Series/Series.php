@@ -562,6 +562,8 @@ class Series extends DataObject {
 			$bookCoverInfo->setLargeLoaded(0);
 			$bookCoverInfo->update();
 		}
+		require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+		CloudFlareCachePurger::purgeCovers([['series', (string)$this->id]]);
 	}
 
 

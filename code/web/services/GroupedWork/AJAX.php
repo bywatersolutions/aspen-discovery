@@ -1307,7 +1307,10 @@ class GroupedWork_AJAX extends JSON_Action {
 				$bookCoverInfo->update();
 			}
 		}
-		$this->purgeCoversForRequest($relatedRecords);
+
+		if (UserAccount::isStaff()) {
+			$this->purgeCoversForRequest($relatedRecords);
+		}
 
 		return [
 			'success' => true,

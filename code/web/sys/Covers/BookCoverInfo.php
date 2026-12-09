@@ -44,6 +44,7 @@ class BookCoverInfo extends DataObject {
 	 * @return void
 	 */
 	public function reloadAllDefaultCovers() : void {
+		// TODO: DIS-3199: purging cloudflare cache for all default covers in bulk
 		if (!self::$_allCoversReloadedThisSession) {
 			$this->query("UPDATE " . $this->__table . " SET thumbnailLoaded = 0, mediumLoaded = 0, largeLoaded = 0 where imageSource = 'default'");
 			self::$_allCoversReloadedThisSession = true;

@@ -1308,6 +1308,10 @@ class GroupedWork_AJAX extends JSON_Action {
 			}
 		}
 
+		if (UserAccount::isStaff()) {
+			$this->purgeCoversForRequest($relatedRecords);
+		}
+
 		return [
 			'success' => true,
 			'message' => translate([
@@ -1506,6 +1510,7 @@ class GroupedWork_AJAX extends JSON_Action {
 					]);
 				}
 			}
+			$this->purgeCoversForRequest();
 		}
 		return $result;
 	}
@@ -1743,8 +1748,36 @@ class GroupedWork_AJAX extends JSON_Action {
 					]);
 				}
 			}
+			$this->purgeCoversForRequest();
 		}
 		return $result;
+	}
+
+	private function purgeCoversForRequest(?array $relatedRecords = null): void {
+		require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+		require_once ROOT_DIR . '/RecordDrivers/GroupedWorkDriver.php';
+
+		$records = [];
+		if (!empty($_REQUEST['recordType']) && !empty($_REQUEST['recordId'])) {
+			$records[] = [$_REQUEST['recordType'], $_REQUEST['recordId']];
+		}
+
+		$groupedWorkId = $_REQUEST['id'];
+		if ($relatedRecords === null) {
+			$groupedWork = new GroupedWorkDriver($groupedWorkId);
+			$relatedRecords = $groupedWork->isValid() ? $groupedWork->getRelatedRecords(true) : null;
+		}
+		if ($relatedRecords !== null) {
+			$records[] = ['grouped_work', $groupedWorkId];
+			foreach ($relatedRecords as $record) {
+				$id = str_replace('external_econtent:', '', $record->id);
+				if (str_contains($id, ':')) {
+					$records[] = explode(':', $id, 2);
+				}
+			}
+		}
+
+		CloudFlareCachePurger::purgeCovers($records);
 	}
 
 	/** @noinspection PhpUnused */
@@ -2790,6 +2823,8 @@ class GroupedWork_AJAX extends JSON_Action {
 					'isAdminFacing' => true,
 				]);
 			}
+			$groupedWork->referenceCover = $recordType . ':' . $recordId;
+			$groupedWork->update();
 			$originalRecordType = $_REQUEST['recordType'] ?? null;
 			$originalRecordId = $_REQUEST['recordId'] ?? null;
 			// Temporarily reset request context so clearUploadedCover clears the grouped work's cached cover.
@@ -2806,8 +2841,6 @@ class GroupedWork_AJAX extends JSON_Action {
 			} else {
 				unset($_REQUEST['recordId']);
 			}
-			$groupedWork->referenceCover = $recordType . ':' . $recordId;
-			$groupedWork->update();
 			return [
 				'success' => true,
 				'message' => translate([
@@ -2938,6 +2971,7 @@ class GroupedWork_AJAX extends JSON_Action {
 					$bookCoverInfo->update();
 				}
 			}
+			$this->purgeCoversForRequest($relatedRecords);
 		}else{
 			return [
 				'success' => false,
@@ -2999,6 +3033,7 @@ class GroupedWork_AJAX extends JSON_Action {
 				$bookcoverInfo->setLastUrlValidation(null);
 			}
 			$bookcoverInfo->update();
+			$this->purgeCoversForRequest();
 			return [
 				'success' => true,
 				'message' => translate([

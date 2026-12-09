@@ -28,6 +28,11 @@ class CourseReserves_Home extends Action {
 			$bookCoverInfo->update();
 		}
 
+		if (UserAccount::isStaff()) {
+			require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+			CloudFlareCachePurger::purgeCovers([['course_reserves', (string)$courseReserve->id]]);
+		}
+
 		return [
 			'success' => true,
 			'message' => 'Covers have been reloaded.  You may need to refresh the page to clear your local cache.',

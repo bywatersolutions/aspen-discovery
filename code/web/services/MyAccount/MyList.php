@@ -27,6 +27,9 @@ class MyAccount_MyList extends MyAccount {
 			$bookCoverInfo->update();
 		}
 
+		require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+		CloudFlareCachePurger::purgeCovers([['list', (string)$listEntry->listId]]);
+
 		return [
 			'success' => true,
 			'message' => 'Covers have been reloaded.  You may need to refresh the page to clear your local cache.',

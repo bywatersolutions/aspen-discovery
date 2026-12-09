@@ -32,7 +32,10 @@ class Series_Home extends Action {
 			$bookCoverInfo->setLargeLoaded(0);
 			$bookCoverInfo->update();
 		}
-
+		if (UserAccount::isStaff()) {
+			require_once ROOT_DIR . '/sys/Covers/CloudFlareCachePurger.php';
+			CloudFlareCachePurger::purgeCovers([['series', (string)$series->id], ['series' ,(string)$series->seriesPermanentId]]);
+		}
 		return [
 			'success' => true,
 			'message' => 'Covers have been reloaded.  You may need to refresh the page to clear your local cache.',

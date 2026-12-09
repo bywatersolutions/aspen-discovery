@@ -19,3 +19,8 @@ database_aspen_dbname = {databaseName}
 ;id              =
 ;apiKey          =
 
+[Cloudflare]
+; Leave blank to disable CDN cache purging (non-Cloudflare sites).
+; Token needs only the permission: Zone -> Cache Purge -> Purge
+;zoneId   =
+;apiToken =
